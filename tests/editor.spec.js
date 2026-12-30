@@ -58,33 +58,32 @@ test('offline notices identify the components in the installed build', { tag: '@
   await page.getByRole('button', { name: 'About BloodLight' }).click()
   await expect(page.locator('dialog')).toContainText('© 2026 Upcastr')
   await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/blooddownunder/bloodlight')
-  for (const [name, url, source] of [
-    ['MIT licence', '/LICENSE.txt', 'LICENSE'],
-    ['Asset terms', '/ASSETS.txt', 'ASSETS.txt'],
-  ]) {
+  async function openNotice(name, url) {
     const link = page.getByRole('link', { name })
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', url)
-    const [status, type, text] = await link.evaluate(async a => {
-      const response = await fetch(a.href)
-      return [response.status, response.headers.get('Content-Type'), await response.text()]
-    })
-    expect(status).toBe(200)
-    expect(type).toContain('text/plain')
-    expect(text).toBe(await readFile(source, 'utf8'))
-    if (source === 'LICENSE') {
-      expect(text).toContain('MIT License\n\nCopyright (c) 2026 Upcastr')
-      expect(text).toContain('Permission is hereby granted, free of charge')
-    } else {
-      expect(text).toContain('mark.svg')
-      expect(text).toContain('Practice images')
+    const opened = context.waitForEvent('page')
+    await link.click()
+    const tab = await opened
+    try {
+      await tab.waitForLoadState('domcontentloaded')
+      expect(await tab.evaluate(() => document.contentType)).toBe('text/plain')
+      return (await tab.locator('body').textContent()).trim()
+    } finally {
+      await tab.close()
     }
   }
-  const link = page.getByRole('link', { name: 'Third-party notices' })
-  await expect(link).toHaveAttribute('href', '/THIRD-PARTY-NOTICES.txt')
-  const notices = await link.evaluate(async a => (await fetch(a.href)).text())
+  const licence = await openNotice('MIT licence', '/LICENSE.txt')
+  expect(licence).toBe((await readFile('LICENSE', 'utf8')).trim())
+  expect(licence).toContain('MIT License\n\nCopyright (c) 2026 Upcastr')
+  expect(licence).toContain('Permission is hereby granted, free of charge')
+  const assets = await openNotice('Asset terms', '/ASSETS.txt')
+  expect(assets).toBe((await readFile('ASSETS.txt', 'utf8')).trim())
+  expect(assets).toContain('mark.svg')
+  expect(assets).toContain('Practice images')
+  const notices = await openNotice('Third-party notices', '/THIRD-PARTY-NOTICES.txt')
   for (const name of ['https://github.com/blooddownunder/bloodraw', 'Copyright (c) 2026 Upcastr',
-    'TicoRAW', 'ProRes RAW', 'Anomaly', 'musl', 'Sun Microsystems', 'exifr', 'Lucide', 'Cole Bemis',
+    'TicoRAW', 'ProRes RAW', 'Anomaly', 'musl', 'Sun Microsystems', 'exifr', 'Mike Kovařík', 'Lucide', 'Cole Bemis',
     'Copyright 2016 The Inter Project Authors', 'Copyright 2020 The Inter Project Authors',
     'The Anton Project Authors', 'OpenMono',
     'Vite contributors', 'rolldown', 'github.com/rollup/rollup', 'Evan Wallace',

@@ -1,4 +1,4 @@
-BloodLight · Asset terms
+BloodLight asset terms
 https://github.com/blooddownunder/bloodlight
 
 The MIT licence in LICENSE covers the original editor code, tests and

@@ -64,7 +64,9 @@ export function webNotices(compat = false) {
   if (compat) {
     sections.push(dependency('compat/node_modules/libraw-wasm-nothread'), read('compat/notices.txt'))
   }
-  return sections.join('\n\n' + '='.repeat(72) + '\n\n') + '\n'
+  // Preserve contributors' names when a static host serves plain text
+  // without a charset and the browser opens the document in its own tab.
+  return '\uFEFF' + sections.join('\n\n' + '='.repeat(72) + '\n\n') + '\n'
 }
 
 export function webLicenceFiles(compat = false) {
