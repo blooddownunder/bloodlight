@@ -1,0 +1,14 @@
+{
+  "name": "BloodLight",
+  "short_name": "BloodLight",
+  "description": "Local photo development and colour grading from Blood Down Under.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#151112",
+  "icons": [
+    { "src": "/bloodlight-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/bloodlight-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" },
+    { "src": "/mark.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

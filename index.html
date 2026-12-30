@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#151112">
+    <meta name="description" content="BloodLight, a local photo editor and colour grader from Blood Down Under.">
+    <link rel="icon" type="image/svg+xml" href="/mark.svg">
+    <link rel="apple-touch-icon" href="/bloodlight-192.png">
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/anton.woff2" crossorigin>
+    <link rel="manifest" href="/site.webmanifest">
+    <title>BloodLight · Develop</title>
+  </head>
+  <body>
+    <svg class="ink-filter" aria-hidden="true">
+      <filter id="ink" x="-5%" y="-15%" width="110%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="3" seed="4"/>
+        <feDisplacementMap in="SourceGraphic" scale="1.55" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </svg>
+    <header>
+      <div class="group">
+        <button id="about" class="brand" aria-label="About BloodLight" title="BloodLight · Blood Down Under">
+          <img src="/mark.svg" alt=""><span>BloodLight</span>
+        </button>
+        <span class="divider"></span>
+        <button id="import" class="outlined" aria-label="Import photos" title="Import photos (Ctrl+O)"><i data-i="Plus"></i><span>Import</span></button>
+        <input type="file" id="files" hidden multiple accept="image/*">
+      </div>
+      <nav>
+        <button id="library" title="Library (G)" aria-label="Library"><i data-i="LayoutGrid"></i><span>Library</span></button>
+        <button id="develop" class="active" title="Develop (D)" aria-label="Develop"><i data-i="SlidersHorizontal"></i><span>Develop</span></button>
+      </nav>
+      <div class="group actions">
+        <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><i data-i="Undo2"></i></button>
+        <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><i data-i="Redo2"></i></button>
+        <span class="divider"></span>
+        <button id="settings" title="Preferences and shortcuts" aria-label="Preferences"><i data-i="Settings"></i></button>
+        <button id="export" class="primary" aria-label="Export" title="Export photo (Ctrl+Shift+E)" disabled><i data-i="ArrowUpFromLine"></i><span>Export</span></button>
+      </div>
+    </header>
+    <div id="temporary" role="status" hidden><strong>Temporary library.</strong> Storage unavailable. Export before reloading or closing this tab.</div>
+    <main id="workspace" inert>
+      <aside id="left">
+        <section>
+          <div class="heading"><button class="disclosure" aria-expanded="true"><i data-i="ChevronDown"></i>Presets</button>
+            <button id="save-preset" title="Save current settings as a preset" aria-label="Save preset"><i data-i="Plus"></i></button></div>
+          <div id="presets"></div>
+        </section>
+        <section>
+          <div class="heading"><button class="disclosure" aria-expanded="false"><i data-i="ChevronDown"></i>Snapshots</button>
+            <button id="snapshot" title="Create snapshot" aria-label="Create snapshot"><i data-i="Plus"></i></button></div>
+          <div id="snapshots" class="list" hidden></div>
+        </section>
+        <section>
+          <div class="heading"><button class="disclosure" aria-expanded="true"><i data-i="ChevronDown"></i>History</button>
+            <i data-i="History"></i></div>
+          <div id="history" class="list"></div>
+        </section>
+      </aside>
+      <div id="center">
+        <div id="meta-bar" class="bar">
+          <div class="group">
+            <i data-i="Image"></i><strong id="filename"></strong><span id="dimensions"></span>
+          </div>
+          <div class="group">
+            <div id="rating"></div><span class="divider"></span>
+            <button id="flag" title="Pick (P) · Reject (X) · Unflag (U)" aria-label="Flag as pick"><i data-i="Flag"></i></button>
+            <button id="info" title="Photo information (I)" aria-label="Photo information" disabled><i data-i="Info"></i></button>
+          </div>
+        </div>
+        <div id="stage">
+          <div id="frame" hidden>
+            <canvas id="preview" aria-label="Edited photo"></canvas>
+            <canvas id="original" hidden></canvas>
+            <div id="wipe" hidden><i data-i="ChevronsLeftRight"></i></div>
+            <div id="crop-box" hidden>
+              <b data-corner="nw"></b><b data-corner="ne"></b><b data-corner="sw"></b><b data-corner="se"></b>
+            </div>
+          </div>
+          <span id="before-tag" hidden>Before</span><span id="after-tag" hidden>After</span>
+          <div id="loading">Opening library…</div>
+          <section id="legacy-raw" hidden>
+            <img alt="Saved thumbnail">
+            <strong></strong>
+            <p>Try Blood on a separate copy with your history and snapshots. Color and framing may change. Your saved edit stays intact.</p>
+            <button id="copy-raw" class="primary">Create Blood copy</button>
+          </section>
+        </div>
+        <div id="tools" class="bar">
+          <div class="group">
+            <button id="toggle-left" title="Presets and history (F7)" aria-label="Toggle presets"><i data-i="PanelLeft"></i></button>
+            <span class="divider"></span>
+            <button id="minus" title="Zoom out" aria-label="Zoom out"><i data-i="Minus"></i></button>
+            <button id="zoom" title="Toggle fit and actual size (Z)">Fit</button>
+            <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-i="Plus"></i></button>
+          </div>
+          <div class="group">
+            <button id="crop" title="Crop (R)" aria-label="Crop"><i data-i="Crop"></i></button>
+            <button id="rotate" title="Rotate clockwise" aria-label="Rotate clockwise"><i data-i="RotateCw"></i></button>
+            <span class="divider"></span>
+            <button id="compare" title="Split view (Y)" aria-label="Compare"><i data-i="Columns2"></i><span>Compare</span></button>
+            <button id="before" title="Show original (\)" aria-label="Show original"><i data-i="Eye"></i></button>
+          </div>
+          <div class="group">
+            <button id="maximize" title="Focus view (F)" aria-label="Focus view"><i data-i="Maximize"></i></button>
+            <span class="divider"></span>
+            <button id="toggle-right" title="Adjustments (F8)" aria-label="Toggle adjustments"><i data-i="PanelRight"></i></button>
+          </div>
+        </div>
+        <div id="crop-tools" class="bar" hidden>
+          <button id="uncrop">Reset crop</button>
+          <select id="aspect" aria-label="Aspect ratio"><option value="0">Free</option><option value="1">1 : 1</option><option value="1.5">3 : 2</option><option value="1.77777778">16 : 9</option><option value="0.8">4 : 5</option></select>
+          <button id="cancel-crop">Cancel</button><button class="primary" id="apply-crop">Apply</button>
+        </div>
+      </div>
+      <aside id="right">
+        <section id="hist-section">
+          <div class="heading"><button class="disclosure" aria-expanded="true"><i data-i="ChevronDown"></i>Histogram</button>
+            <div class="group"><button id="channel" title="Cycle histogram channels">RGB <i data-i="ChevronDown"></i></button>
+            <button id="clip" title="Highlight clipped pixels (J)" aria-label="Clipping"><i data-i="TriangleAlert"></i></button></div>
+          </div>
+          <div class="hist-wrap"><canvas id="hist" width="512" height="172"></canvas><div id="exif"></div></div>
+        </section>
+        <div id="sections">
+          <button data-panel="Basic" class="active" title="Basic adjustments"><i data-i="SlidersHorizontal"></i>Basic</button>
+          <button data-panel="Curve" title="Tone curve" aria-label="Tone curve"><i data-i="ChartSpline"></i></button>
+          <button data-panel="Grading" title="Color grading" aria-label="Color grading"><i data-i="Blend"></i></button>
+          <button data-panel="Mask" title="Mask" aria-label="Mask"><i data-i="CircleDashed"></i></button>
+          <button data-panel="Effects" title="Effects" aria-label="Effects"><i data-i="Focus"></i></button>
+          <span class="divider"></span>
+          <button id="reset" title="Reset edits" aria-label="Reset edits"><i data-i="RotateCcw"></i></button>
+        </div>
+        <div id="current-node" hidden></div>
+        <div id="Basic">
+          <section>
+            <div class="heading"><button class="disclosure" aria-expanded="true"><i data-i="ChevronDown"></i><i data-i="Sun"></i>Light</button>
+              <button class="auto" id="auto"><i data-i="Sparkles"></i>Auto</button></div>
+            <div id="light-controls" class="controls"></div>
+          </section>
+          <section>
+            <div class="heading"><button class="disclosure" aria-expanded="true"><i data-i="ChevronDown"></i><i data-i="Droplets"></i>Color</button>
+              <button class="auto" id="auto-wb" title="Auto white balance">Auto WB</button></div>
+            <div id="color-controls" class="controls"></div>
+          </section>
+        </div>
+        <div id="Curve" hidden>
+          <div class="heading"><strong>Tone curve</strong><button id="linear">Linear</button></div>
+          <canvas id="curve" width="480" height="480"></canvas><div class="controls" id="curve-controls"></div>
+        </div>
+        <div id="Grading" hidden>
+          <div class="heading"><strong>Color grading</strong></div><div class="controls" id="grading-controls"></div>
+        </div>
+        <div id="Mask" hidden>
+          <div class="heading"><strong>Node mask</strong>
+            <select id="mask" aria-label="Mask type"><option value="0">None</option><option value="1">Linear</option><option value="2">Radial</option></select>
+          </div>
+          <div class="controls" id="mask-controls"></div>
+          <label id="invert-row"><input type="checkbox" id="invert"> Invert mask</label>
+          <p>Mask the selected node to limit where its adjustments apply. Add a node to make a separate local edit.</p>
+        </div>
+        <div id="Effects" hidden>
+          <div class="heading"><strong>Effects</strong></div><div class="controls" id="effect-controls"></div>
+        </div>
+      </aside>
+      <footer>
+        <div class="bar dock-bar">
+          <div class="group">
+            <button data-tab="strip" class="active"><i data-i="GalleryHorizontal"></i>Filmstrip</button>
+            <button data-tab="nodes"><i data-i="Workflow"></i>Nodes</button>
+            <button data-tab="scopes"><i data-i="ChartNoAxesColumn"></i>Scopes</button>
+          </div>
+          <div class="group">
+            <span id="count"></span><button id="prev" aria-label="Previous photo" title="Previous photo (←)"><i data-i="ChevronLeft"></i></button>
+            <button id="next" aria-label="Next photo" title="Next photo (→)"><i data-i="ChevronRight"></i></button>
+            <span class="divider"></span><button id="collapse" aria-label="Toggle dock" title="Toggle dock (F6)"><i data-i="ChevronDown"></i></button>
+          </div>
+        </div>
+        <div id="dock">
+          <div id="strip"></div><div id="nodes" hidden></div>
+          <div id="scopes" hidden>
+            <figure><figcaption>Waveform</figcaption><canvas width="360" height="130"></canvas></figure>
+            <figure><figcaption>RGB parade</figcaption><canvas width="360" height="130"></canvas></figure>
+            <figure><figcaption>Vectorscope</figcaption><canvas width="360" height="130"></canvas></figure>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <main id="catalog" hidden>
+      <div class="catalog-tools"><h1>Library</h1><span id="total"></span>
+        <input type="search" id="search" placeholder="Search photos" aria-label="Search photos">
+        <select id="filter" aria-label="Filter photos">
+          <option value="all">All photos</option><option value="imports">Imports</option><option value="samples">Samples</option>
+          <option value="picks">Picks</option><option value="rejected">Rejected</option>
+          <option value="4">4+ stars</option><option value="5">5 stars</option>
+        </select>
+        <select id="sort" aria-label="Sort photos"><option>Newest</option><option>Filename</option><option>Rating</option></select>
+      </div>
+      <div id="grid"></div>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div id="drop" hidden>Drop photos to import</div>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

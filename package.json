@@ -1,0 +1,35 @@
+{
+  "name": "bloodlight",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline photo development and colour grading with Blood RAW and WebAssembly.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blooddownunder/bloodlight.git"
+  },
+  "type": "module",
+  "scripts": {
+    "blood": "node scripts/blood.js",
+    "native": "node scripts/blood.js native",
+    "engine": "npm run blood -- build grading --target wasm32-unknown --emit cdylib --release -o ../public/grading.wasm",
+    "dev": "npm run engine && vite",
+    "build": "npm run engine && vite build",
+    "build:blood": "npm run engine && vite build --mode blood-only --outDir build/blood-only",
+    "build:compat": "npm run engine && vite build --mode compat --outDir build/compat",
+    "preview": "vite preview",
+    "preview:compat": "vite preview --mode compat --outDir build/compat",
+    "test:smoke": "playwright test editor.spec.js raw.spec.js cameras.spec.js --grep @smoke --workers=2",
+    "test:compat": "npm run build:compat && BLOODLIGHT_COMPAT=1 playwright test",
+    "test": "npm run blood -- check && npm run blood -- test && npm run build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
+    "exifr": "7.1.3",
+    "lucide": "1.96.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "vite": "8.4.6"
+  }
+}

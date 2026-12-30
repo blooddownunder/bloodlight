@@ -1,0 +1,45 @@
+BloodLight · Asset terms
+https://github.com/blooddownunder/bloodlight
+
+The MIT licence in LICENSE covers the original editor code, tests and
+documentation. These terms apply separately to the assets listed below.
+They place no additional conditions on use of the MIT-licensed code.
+Paths are relative to public/ in the source and to the root of a web build.
+
+Names and artwork
+
+Upcastr retains the rights to the Blood Down Under and BloodLight branding,
+including the floodlight artwork in mark.svg, bloodlight-192.png and
+bloodlight-512.png. You may copy, display and redistribute these files
+unchanged as part of BloodLight, including in source copies and builds,
+with this notice. You may also show the editor in screenshots and tutorials.
+
+This permission does not grant the right to use the names or artwork as
+your own brand or to imply endorsement. Use your own identity for a
+separately branded product. You can replace the icons, app name and
+manifest without affecting the MIT licence.
+
+Practice images
+
+The twelve JPEGs in samples/ and their previews in thumbs/ were generated
+locally with Z-Image-Turbo and enlarged with Real-ESRGAN. No model weights
+are distributed. To the extent Upcastr holds rights in these images, you
+may distribute them with the editor and its forks with this notice, and
+use, edit, export and share them for practice, testing and demonstrations.
+This permission does not cover redistribution as a standalone image pack.
+
+https://huggingface.co/Tongyi-MAI/Z-Image-Turbo
+https://github.com/xinntao/Real-ESRGAN
+
+Fonts and interface icons
+
+Anton, OpenMono and Inter use the SIL Open Font License 1.1. See
+fonts/anton-OFL.txt, fonts/OpenMono-OFL.txt and the installed
+@fontsource-variable/inter package. Lucide icons use the ISC licence
+with MIT terms for icons derived from Feather. The web build includes
+these notices in THIRD-PARTY-NOTICES.txt.
+
+Your photos
+
+Importing, editing or exporting your own images grants Upcastr no rights
+in them. The editor licence does not apply to your photos or edits.
