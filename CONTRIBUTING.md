@@ -11,6 +11,6 @@ For an editor issue, include the browser, operating system, steps to reproduce a
 
 ## Change the engine
 
-Develop decoder and grading changes in [Blood RAW](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/CONTRIBUTING.md). Publish the library commit first, then update the `engine` submodule pointer here. Review the API, compiler version and checksum, runtime and format notices, and documentation together. Check a clean recursive clone before publishing.
+Develop decoder and grading changes in [Blood RAW](https://github.com/blooddownunder/bloodraw/blob/main/CONTRIBUTING.md). Publish the library commit first, then update the `engine` submodule pointer here. Review the API, compiler version and checksum, runtime and format notices, and documentation together. Check a clean recursive clone before publishing.
 
 Contribute only material you can provide under the [MIT licence](LICENSE). Identify the source and licence of new dependencies and assets. The existing [artwork and practice images](ASSETS.txt) have separate terms.

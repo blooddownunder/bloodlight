@@ -7,27 +7,26 @@ import { exportBands } from './large-export.js'
 
 let wasm, compiled, pixelPtr, binPtr, controlsPtr, maskPtr, pixels, bins, controls, mask
 
-function allocate(bytes) {
-  const p = wasm.blood_alloc(bytes, 16) >>> 0
-  if (!p) throw new Error('Insufficient memory for rendering')
-  return p
-}
-
 // One bounded scratch buffer handles both previews and full-size exports.
 const tileSize = 2048 * 2048 * 4
-async function initialize() {
-  const { instance, module } = await WebAssembly.instantiateStreaming(fetch('/grading.wasm'))
-  compiled = module
-  wasm = instance.exports
-  wasm.__wasm_call_ctors()
+function initializeGrader() {
+  const grader = new WebAssembly.Instance(compiled).exports
+  grader.__wasm_call_ctors()
+  function allocate(bytes) {
+    const p = grader.blood_alloc(bytes, 16) >>> 0
+    if (!p) throw new Error('Insufficient memory for rendering')
+    return p
+  }
   pixelPtr = allocate(tileSize)
   binPtr = allocate(1024 * 4)
   controlsPtr = allocate(21 * 4)
   maskPtr = allocate(7 * 4)
-  pixels = new Uint8Array(wasm.memory.buffer, pixelPtr, tileSize)
-  bins = new Uint32Array(wasm.memory.buffer, binPtr, 1024)
-  controls = new Float32Array(wasm.memory.buffer, controlsPtr, 21)
-  mask = new Float32Array(wasm.memory.buffer, maskPtr, 7)
+  const { buffer } = grader.memory
+  pixels = new Uint8Array(buffer, pixelPtr, tileSize)
+  bins = new Uint32Array(buffer, binPtr, 1024)
+  controls = new Float32Array(buffer, controlsPtr, 21)
+  mask = new Float32Array(buffer, maskPtr, 7)
+  wasm = grader
 }
 const cubeEdge = 33, quickEdge = 900
 const cubeSize = cubeEdge ** 3 * 4
@@ -76,11 +75,11 @@ async function render({ edit, fast, before, clipping }) {
   let output, backend = 'Blood'
   if (fast && gpu && !edit.nodes.some(node => node.mask) && wasm.cube(pixelPtr, cubeSize, cubeEdge)) {
     grade(cubeSize, edit)
-    try {
-      await gpu(data, pixels.subarray(0, cubeSize), pixels)
+    try { await gpu(data, pixels.subarray(0, cubeSize), pixels) } catch { gpu = null }
+    if (gpu) {
       output = finish(data.length, edit, width, height, 0)
       backend = 'WebGPU'
-    } catch { gpu = null }
+    }
   }
   if (!output) output = apply(data, edit, width, height)
   const histogram = measure(output.length)
@@ -203,15 +202,21 @@ const tasks = {
 // Install the handler synchronously: messages may arrive while the wasm
 // response is in flight, before a top-level await would have completed.
 let initError
-let queue = initialize().catch(error => { initError = error })
+let queue = WebAssembly.compileStreaming(fetch('/grading.wasm'))
+  .then(module => { compiled = module })
+  .catch(error => { initError = error })
 self.onmessage = ({ data: { id, name, args } }) => {
   queue = queue.then(async () => {
     try {
       if (initError) throw initError
+      if (!wasm) initializeGrader()
       const result = await tasks[name](args)
       const transfers = result.looks || [result.bitmap, result.unedited].filter(Boolean)
       self.postMessage({ id, result }, transfers)
     } catch (error) {
+      // Blood retires a trapped instance. Rebuild its buffers on the next
+      // request without reloading the photo or retrying the failed edit.
+      if (error instanceof WebAssembly.RuntimeError) wasm = null
       self.postMessage({ id, error: error.message || 'Could not process this image' })
     }
   })

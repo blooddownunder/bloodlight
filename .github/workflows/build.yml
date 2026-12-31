@@ -28,8 +28,8 @@ jobs:
           sudo apt-get install -qq -y clang lld
       - name: Verify and install Blood
         env:
-          VERSION: 0.0.26
-          SHA256: 48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6
+          VERSION: 0.0.29
+          SHA256: 9b79537d6096747979ea1d63d92a14aacd4a041ab8e1b4c6e8e74329ab421083
         run: |
           mkdir "$RUNNER_TEMP/blood"
           cd "$RUNNER_TEMP/blood"

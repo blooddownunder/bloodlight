@@ -2,7 +2,7 @@
 
 BloodLight is an offline photo editor from [Blood Down Under](https://blooddownunder.dev/). Develop a RAW file, stack colour adjustments and masks, then export a JPEG, PNG or WebP. Photos and edits stay in your browser. You can start with one of twelve built-in practice images.
 
-[Blood RAW v0.1.0](https://github.com/blooddownunder/bloodraw/tree/v0.1.0) handles RAW decoding and grading in WebAssembly. The standard editor runs without LibRaw. The editor code is [MIT licensed](LICENSE), with [separate terms for artwork, samples and fonts](ASSETS.txt).
+[Blood RAW](https://github.com/blooddownunder/bloodraw/tree/48cf5ca1daa5c32703cf19016c9c788c0d44efbd) handles RAW decoding and grading in WebAssembly. The standard editor runs without LibRaw. The editor code is [MIT licensed](LICENSE), with [separate terms for artwork, samples and fonts](ASSETS.txt).
 
 [Build and run](#build-and-run) · [Camera support](#camera-support) · [Keeping edits safe](#keeping-edits-safe) · [Contributing](CONTRIBUTING.md)
 
@@ -35,7 +35,7 @@ Support depends on the recording mode, compression and file layout. The examples
 | DNG | Apple ProRAW, Google Pixel, Samsung Galaxy, DJI, Ricoh, Leica, Pentax and Sigma; Bayer, X-Trans, monochrome and LinearRaw |
 | Other still formats | Pentax PEF, Leica RWL, Samsung SRW, GoPro GPR, Hasselblad 3FR/FFF, Phase One IIQ, Leaf MOS, Sigma X3F/X3I and selected Capture One EIP originals |
 
-Blood RAW's [recorded comparisons](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/docs/CAMERAS.md#verification) cover **2,212 CC0 captures across 959 make/model pairs** and 56,096,783,725 sensor samples. On one lossy iPhone 15 Pro JPEG XL file, 280,536 samples differed by one code. The [additional gallery records](tests/gallery-corpus.jsonl) give credits and checksums for optional local tests. Camera originals and reference decoders are excluded.
+Blood RAW's [recorded comparisons](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/docs/CAMERAS.md#verification) cover **2,212 CC0 captures across 959 make/model pairs** and 56,096,783,725 sensor samples. On one lossy iPhone 15 Pro JPEG XL file, 280,536 samples differed by one code. The [additional gallery records](tests/gallery-corpus.jsonl) give credits and checksums for optional local tests. Camera originals and reference decoders are excluded.
 
 DNG supports measured classic TIFF and BigTIFF layouts through DNG 1.7.1, strips and tiles, integer and floating-point data, lossless and lossy JPEG, JPEG XL, and DEFLATE for floating-point and 32-bit integer primary images. Supported profiles include custom illuminants, colour matrices, gain maps, lens corrections and transparency. The decoder rejects unsupported combinations. Matching sensor values does not guarantee the same tone, crop or colour as the camera JPEG.
 
@@ -49,7 +49,7 @@ Ordinary browser RAW files are limited to **512 MiB**. Ordinary sensors are limi
 
 ## Build and run
 
-Use Node.js 22.12+ with npm, [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), Clang with wasm32 support and `wasm-ld` (LLD). Linux x86-64 with Node 24 and LLVM 21 is the tested setup. Install the tools on `PATH` or set `BLOOD` and `BLOOD_WASM_LD` to absolute paths. See the [Linux build workflow](.github/workflows/build.yml) for the compiler download and checksum.
+Use Node.js 22.12+ with npm, [Blood 0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29), Clang with wasm32 support and `wasm-ld` (LLD). Linux x86-64 with Node 24 and LLVM 21 is the tested setup. Install the tools on `PATH` or set `BLOOD` and `BLOOD_WASM_LD` to absolute paths. See the [Linux build workflow](.github/workflows/build.yml) for the compiler download and checksum.
 
 ```sh
 git clone --recurse-submodules https://github.com/blooddownunder/bloodlight.git
@@ -59,9 +59,9 @@ npm run build
 npm run preview
 ```
 
-The `engine/` submodule pins [Blood RAW at `b5ce25b`](https://github.com/blooddownunder/bloodraw/tree/b5ce25b1069f1237f43ac0ab64139706542b0a15). If you cloned without submodules, run `git submodule update --init -- engine` before building.
+The `engine/` submodule pins [Blood RAW at `48cf5ca`](https://github.com/blooddownunder/bloodraw/tree/48cf5ca1daa5c32703cf19016c9c788c0d44efbd). After pulling updates or cloning without submodules, run `git submodule update --init -- engine` before building.
 
-**Source archives:** the complete source ZIP on the [Releases page](https://github.com/blooddownunder/bloodlight/releases) includes `engine/`. GitHub's automatic “Source code” archives omit submodule contents. For those archives, unpack [Blood RAW v0.1.0](https://github.com/blooddownunder/bloodraw/archive/refs/tags/v0.1.0.zip) into `engine/` so that `engine/package.blood` exists. Start at `npm ci` from the editor directory.
+**Source archives:** the complete source ZIP on the [Releases page](https://github.com/blooddownunder/bloodlight/releases) includes that release's `engine/`. Follow the build instructions in that ZIP. GitHub's automatic “Source code” archives omit submodule contents. For this revision, unpack [Blood RAW `48cf5ca`](https://github.com/blooddownunder/bloodraw/archive/48cf5ca1daa5c32703cf19016c9c788c0d44efbd.zip) into `engine/` so that `engine/package.blood` exists. Start at `npm ci` from the editor directory.
 
 Open the printed network URL on port 4173. The preview listens on `0.0.0.0`; use `npm run preview -- --host 127.0.0.1` for local access only. Serve the site at the origin root with `application/wasm` for `.wasm` files. HTTPS or localhost enables the offline service worker and, where available, WebGPU. Plain HTTP on the LAN uses WebAssembly. After an update, close old tabs and reopen the site to activate a waiting offline cache.
 
@@ -101,7 +101,7 @@ The generated C header `build/grading.h` gives exact types and argument order. E
 
 For WebAssembly, instantiate `grading.wasm` with no imports and call `__wasm_call_ctors()` once per instance. Use `blood_alloc(bytes, 16)` to reserve buffers and recreate typed array views after memory growth. The browser reuses the compiled module with a fresh instance per development.
 
-For range-based decoding, [src/decode.js](src/decode.js) demonstrates how to supply the prefix, index, file size and selected data to the format-specific exports in [package.blood](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/package.blood). Blood checks the supplied ranges against the container. See the [Blood RAW API guide](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/docs/API.md) for the full interface.
+For range-based decoding, [src/decode.js](src/decode.js) demonstrates how to supply the prefix, index, file size and selected data to the format-specific exports in [package.blood](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/package.blood). Blood checks the supplied ranges against the container. See the [Blood RAW API guide](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/docs/API.md) for the full interface.
 
 ## Quick verification
 
@@ -124,7 +124,7 @@ BloodLight uses its own [floodlight mark](public/mark.svg) and the [Anton](publi
 
 The original **BloodLight editor code, tests and documentation** are available under the [MIT licence](LICENSE), Copyright (c) 2026 Upcastr. The [asset terms](ASSETS.txt) cover the floodlight artwork, names and practice images and identify the separate font and icon licences. You can replace these assets in a fork. The `private` flag in `package.json` prevents accidental publication to npm.
 
-Blood RAW has its own [MIT licence](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/LICENSE), [runtime notices](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/THIRD-PARTY-NOTICES.txt) and [format notices](https://github.com/blooddownunder/bloodraw/blob/v0.1.0/FORMAT-NOTICES.md). Keeping the two licences separate lets you use the library on its own.
+Blood RAW has its own [MIT licence](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/LICENSE), [runtime notices](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/THIRD-PARTY-NOTICES.txt) and [format notices](https://github.com/blooddownunder/bloodraw/blob/48cf5ca1daa5c32703cf19016c9c788c0d44efbd/FORMAT-NOTICES.md). Keeping the two licences separate lets you use the library on its own.
 
 Keep `LICENSE.txt`, `ASSETS.txt` and `THIRD-PARTY-NOTICES.txt` with the distributed web app. All three open offline from **About BloodLight**. The last file includes the Blood RAW notices, browser helpers, metadata reader, icons and fonts. The [optional compatibility build](#optional-libraw-compatibility) also has [separate obligations](compat/notices.txt) for LibRaw and its dependencies. Review those before redistributing that build.
 

@@ -153,6 +153,29 @@ test('export works without the optional canvas context-loss API', async ({ page 
   expect(bytes.readUInt16BE(0)).toBe(0xffd8)
 })
 
+test('a trapped Blood grader is replaced before the next edit', { tag: '@smoke' }, async ({ page }) => {
+  const original = await sample(page)
+  const [renderer] = page.workers()
+  await renderer.evaluate(() => {
+    // Simulate a trap on the grading controls. Every subsequent use of
+    // the retired instance's memory must fail too.
+    const set = Float32Array.prototype.set
+    let retired
+    Float32Array.prototype.set = function (...args) {
+      if (this.length === 21) {
+        retired ??= this.buffer
+        if (this.buffer === retired) throw new WebAssembly.RuntimeError('Grader trapped')
+      }
+      return set.apply(this, args)
+    }
+  })
+  await page.click('#clip')
+  await expect(page.locator('#toast')).toContainText('Grader trapped')
+  await setValue(page, '#exposure', -2)
+  await expect.poll(() => sample(page)).not.toEqual(original)
+  await expect(page.locator('#filename')).toHaveText('Braies.jpg')
+})
+
 test('slow engine startup, nondestructive edits and offline reload', async ({ page, context }) => {
   const original = await sample(page)
   await setValue(page, '#exposure', -2)
